@@ -241,10 +241,13 @@ section {
 }
 .tl-item {
   position:relative; margin-bottom:48px;
-  opacity:0; transform:translateX(-20px);
+  opacity:1; transform:translateX(0);
   transition:opacity 0.6s, transform 0.6s;
 }
-.tl-item.visible { opacity:1; transform:translateX(0); }
+.tl-item.animate-ready {
+  opacity:0; transform:translateX(-20px);
+}
+.tl-item.animate-ready.visible { opacity:1; transform:translateX(0); }
 .tl-dot {
   position:absolute; left:-38px; top:8px;
   width:12px; height:12px; border-radius:50%;
@@ -1023,6 +1026,11 @@ async function runTerminal(){
 
 /* ── Scroll observer for timeline + skill bars ── */
 function initScrollObserver(){
+  // First animate all skill bars that are already in view
+  document.querySelectorAll('.skill-bar-fill').forEach(b => {
+    setTimeout(() => { b.style.width = b.dataset.w + '%'; }, 400);
+  });
+
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if(e.isIntersecting){
@@ -1033,10 +1041,12 @@ function initScrollObserver(){
         obs.unobserve(e.target);
       }
     });
-  }, { threshold: 0.15 });
+  }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
 
   document.querySelectorAll('.tl-item').forEach((el, i) => {
     el.style.transitionDelay = (i * 80) + 'ms';
+    // Only apply animation class if JS is running properly
+    el.classList.add('animate-ready');
     obs.observe(el);
   });
 }
